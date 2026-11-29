@@ -85,6 +85,8 @@ def api_login():
         return jsonify({"error": str(ex)}), 500
     if not fila:
         return jsonify({"error": "Numero de control no encontrado"}), 401
+    if fila["password_hash"] == "placeholder":
+        return jsonify({"error": "La BD no tiene contraseñas asignadas. Elige la opcion 1 en el exe y responde s para cargarla."}), 409
     if not check_password_hash(fila["password_hash"], pw):
         return jsonify({"error": "Contrasena incorrecta"}), 401
     session["estudiante_id"] = fila["id_estudiante"]

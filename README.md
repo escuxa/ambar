@@ -118,6 +118,8 @@ El servidor remoto debe permitir conexiones y tener abierto el puerto correspond
 
 Inicia sesión con número de control `23212051` y contraseña `12345` (también `23212030` y `23212075`).
 
+Los `INSERT` de `database/02_catalogos.sql` ya incluyen el hash de `12345`, y el asistente del exe lo vuelve a asignar al final de la carga (`setup_db.py:54`). Si cargaste el esquema a mano con una versión anterior de los `.sql`, el campo `password_hash` quedó en `placeholder`: vuelve a ejecutar el exe, elige la opción 1 y responde `s`, o ejecuta `python crear_usuario.py` desde el código fuente.
+
 ### 6. Variables opcionales
 
 | Variable | Uso |
@@ -160,6 +162,7 @@ Desinstalacion terminada.
 
 - **`Named Pipes Provider: Could not open a connection ... [53]`**: el servidor o la instancia no son correctos, o SQL Server no está iniciado. Revisa `services.msc` → `SQL Server (SQLEXPRESS)`, prueba `.\SQLEXPRESS`, `localhost\SQLEXPRESS` o solo `localhost` si es instancia por defecto. Si es remoto, habilita TCP/IP en *SQL Server Configuration Manager* y revisa el firewall.
 - **`Login failed for user 'sa' (18456)`**: la contraseña es incorrecta. `TuPassword123!` es solo un ejemplo: el asistente no la acepta y debes escribir la contraseña real de `sa`. Para recuperarla, entra a SSMS con autenticación de Windows, abre *Seguridad → Inicios de sesión → sa → Propiedades* y asigna una contraseña; si `sa` está deshabilitado, actívalo en la pestaña *Estado* y cambia *Propiedades del servidor → Seguridad* a **Modo de autenticación de SQL Server y Windows**, reiniciando el servicio. Otra opción es responder `s` a "Usar autenticación de Windows" y dar permisos `dbcreator`/`sysadmin` a tu usuario de Windows.
+- **`Contrasena incorrecta` con `12345`**: la BD se cargó con la versión anterior de `02_catalogos.sql`, donde los hashes decían `placeholder`. Vuelve a cargar la BD con el exe (opción 1, responder `s`) para que se asignen los hashes reales.
 - **`POST /api/login HTTP/1.1` 500**: la app inició pero no conectó con SQL Server; revisa el `.env` junto al exe y vuelve a responder `s`.
 - **No aparece `.env`**: estás ejecutando el exe desde una carpeta de solo lectura; muévelo a `Documentos\AmbarITT` o ejecútalo como administrador.
 
