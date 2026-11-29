@@ -112,7 +112,31 @@ Inicia sesión con número de control `23212051` y contraseña `12345` (también
 
 Se pueden poner en el `.env` junto al exe o como variables de entorno de Windows.
 
-### 7. Problemas comunes
+### 7. Desinstalar
+
+Ejecuta el exe con el argumento `--uninstall`:
+
+```text
+AmbarITT.exe --uninstall
+```
+
+También puedes crear un acceso directo con ese argumento. El asistente pregunta:
+
+```text
+¿Desinstalar AMBAR ITT? [s/N]: s
+¿Borrar tambien la base de datos 'AmbarITT'? [s/N]: s
+Base de datos 'AmbarITT' eliminada
+Eliminado .env
+El ejecutable se borrara al cerrar esta ventana.
+Desinstalacion terminada.
+```
+
+- Responder `n` a la segunda pregunta conserva la base de datos y solo elimina `.env` y el exe.
+- Responder `s` borra la BD indicada en `DB_NAME` del `.env`; necesitas los mismos permisos de SQL que para cargarla (`dbcreator`/`sysadmin`).
+- El exe se elimina solo porque Windows no permite borrarlo mientras está en ejecución: se agenda un pequeño script en `%TEMP%` que lo borra 2 segundos después de cerrar la ventana.
+- Si cambiaste el `sa` o la autenticación de Windows, el borrado de BD puede fallar; el exe y el `.env` se eliminan de todos modos.
+
+### 8. Problemas comunes
 
 - **`Named Pipes Provider: Could not open a connection ... [53]`**: el servidor o la instancia no son correctos, o SQL Server no está iniciado. Revisa `services.msc` → `SQL Server (SQLEXPRESS)`, prueba `.\SQLEXPRESS`, `localhost\SQLEXPRESS` o solo `localhost` si es instancia por defecto. Si es remoto, habilita TCP/IP en *SQL Server Configuration Manager* y revisa el firewall.
 - **`POST /api/login HTTP/1.1` 500**: la app inició pero no conectó con SQL Server; revisa el `.env` junto al exe y vuelve a responder `s`.
@@ -127,6 +151,7 @@ ambar_itt/
 ├── app.py                  ← Servidor Flask + todas las rutas API
 ├── config.py               ← Rutas del bundle y carga de .env
 ├── setup_db.py             ← Asistente del exe: descarga y aplica la BD
+├── desinstalar.py          ← Asistente del exe: borra BD, .env y el exe
 ├── crear_usuario.py        ← Script para generar password hash en BD
 ├── AmbarITT.spec           ← Configuración de PyInstaller
 ├── requirements.txt

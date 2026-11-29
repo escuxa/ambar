@@ -7,7 +7,7 @@ a = Analysis(
         ('static', 'static'),
         ('.env.example', '.'),
     ],
-    hiddenimports=['pyodbc', 'dotenv', 'flask', 'werkzeug', 'setup_db'],
+    hiddenimports=['pyodbc', 'dotenv', 'flask', 'werkzeug', 'setup_db', 'desinstalar'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

@@ -5,6 +5,7 @@ Kardex inicial: solo APROBADAS/REPROBADAS/POR_CURSAR
 Al inscribir paquete: agrega CURSANDO al kardex + CargaAcademica
 """
 import os
+import sys
 import threading
 import webbrowser
 from functools import wraps
@@ -210,6 +211,9 @@ def api_estadisticas_bd():
 
 
 if __name__ == "__main__":
+    if "--uninstall" in sys.argv:
+        from desinstalar import ejecutar as desinstalar_app
+        desinstalar_app()
     puerto = int(os.environ.get("PORT", "5000"))
     if FROZEN:
         instalar = os.environ.get("AMBAR_NO_PROMPT") != "1" and input("¿Cargar la base de datos desde GitHub? [s/N]: ").strip().lower() in ("s", "si", "sí", "y", "yes")
