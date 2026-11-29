@@ -39,24 +39,37 @@ El release `latest` publica `AmbarITT-win64.zip`. El ZIP contiene **solo** `Amba
 
 ### 3. Flujo al ejecutar `AmbarITT.exe`
 
-1. El exe crea `.env` junto a él si no existe (copia de `.env.example`).
-2. Pregunta: `¿Cargar la base de datos desde GitHub? [s/N]:`.
-3. Si respondes `s`, pide servidor, nombre de BD, driver, tipo de autenticación y —si no es Windows Auth— usuario y contraseña; luego pide confirmación porque **borrará la BD existente**.
-4. Descarga los 8 `.sql`, los aplica en orden y crea las contraseñas de los usuarios demo.
-5. Si respondes `n`, solo usa el `.env` existente y arranca el servidor; la BD debe estar cargada de antemano.
+Aparece un menú en la terminal:
+
+```text
+===== AMBAR ITT =====
+1) Instalar / ejecutar
+2) Desinstalar
+3) Salir
+Elige una opcion [1]:
+```
+
+1. **Opción 1** (o Enter): el exe crea `.env` junto a él si no existe (copia de `.env.example`) y pregunta `¿Cargar la base de datos desde GitHub? [s/N]:`.
+2. Si respondes `s`, pide servidor, nombre de BD, driver, tipo de autenticación y —si no es Windows Auth— usuario y contraseña; luego pide confirmación porque **borrará la BD existente**.
+3. Descarga los 8 `.sql`, los aplica en orden y crea las contraseñas de los usuarios demo.
+4. Si respondes `n`, solo usa el `.env` existente y arranca el servidor; la BD debe estar cargada de antemano.
+5. **Opción 2**: abre el desinstalador (pregunta si borrar la BD). **Opción 3**: cierra sin hacer nada.
+
+`AMBAR_NO_PROMPT=1` omite el menú y arranca directo.
 
 ### 4. Ejemplos de la respuesta `s`
 
 **Ejemplo A — SQL Server Express local con `sa`:**
 
 ```text
+Elige una opcion [1]: 1
 ¿Cargar la base de datos desde GitHub? [s/N]: s
 Servidor SQL [localhost\SQLEXPRESS]: .\SQLEXPRESS
 Nombre de la BD [AmbarITT]:
 Driver ODBC [{ODBC Driver 17 for SQL Server}]:
 Usar autenticación de Windows? [s/N]: n
 Usuario SQL [sa]: sa
-Contrasena SQL (Enter = mantener actual): TuPassword123!
+Contrasena SQL (Enter = mantener actual): MiPasswordReal123!
 
 ADVERTENCIA: se BORRARA la base de datos 'AmbarITT' si existe y se creara de nuevo.
 Continuar? [s/N]: s
@@ -75,6 +88,7 @@ Una línea en blanco después de `:` significa **presionar Enter** para aceptar 
 **Ejemplo B — Autenticación de Windows (instancia por defecto):**
 
 ```text
+Elige una opcion [1]: 1
 ¿Cargar la base de datos desde GitHub? [s/N]: s
 Servidor SQL [localhost\SQLEXPRESS]: localhost
 Nombre de la BD [AmbarITT]:
@@ -89,6 +103,8 @@ Aquí el usuario de Windows que ejecuta el exe debe tener `dbcreator` (o `sysadm
 **Ejemplo C — SQL Server remoto con usuario propio:**
 
 ```text
+Elige una opcion [1]: 1
+¿Cargar la base de datos desde GitHub? [s/N]: s
 Servidor SQL [localhost\SQLEXPRESS]: 192.168.0.10\SQLEXPRESS
 Nombre de la BD [AmbarITT]:
 Usar autenticación de Windows? [s/N]: n
@@ -114,7 +130,11 @@ Se pueden poner en el `.env` junto al exe o como variables de entorno de Windows
 
 ### 7. Desinstalar
 
-Ejecuta el exe con el argumento `--uninstall`:
+En el menú principal elige la **opción 2**, o ejecuta el exe con el argumento `--uninstall`:
+
+```text
+Elige una opcion [1]: 2
+```
 
 ```text
 AmbarITT.exe --uninstall

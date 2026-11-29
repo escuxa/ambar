@@ -211,17 +211,30 @@ def api_estadisticas_bd():
 
 
 if __name__ == "__main__":
-    if "--uninstall" in sys.argv:
-        from desinstalar import ejecutar as desinstalar_app
-        desinstalar_app()
-    puerto = int(os.environ.get("PORT", "5000"))
-    if FROZEN:
-        instalar = os.environ.get("AMBAR_NO_PROMPT") != "1" and input("¿Cargar la base de datos desde GitHub? [s/N]: ").strip().lower() in ("s", "si", "sí", "y", "yes")
-        if instalar:
+    if FROZEN and os.environ.get("AMBAR_NO_PROMPT") != "1":
+        if "--uninstall" in sys.argv:
+            opcion = "2"
+        else:
+            print("\n===== AMBAR ITT =====")
+            print("1) Instalar / ejecutar")
+            print("2) Desinstalar")
+            print("3) Salir")
+            opcion = input("Elige una opcion [1]: ").strip() or "1"
+        if opcion == "2":
+            from desinstalar import ejecutar as desinstalar_app
+            desinstalar_app()
+            sys.exit(0)
+        elif opcion in ("3", "salir"):
+            sys.exit(0)
+        elif opcion != "1":
+            print("Opcion no valida; continuando con instalar/ejecutar.")
+        if input("¿Cargar la base de datos desde GitHub? [s/N]: ").strip().lower() in ("s", "si", "sí", "y", "yes"):
             try:
                 from setup_db import ejecutar as cargar_database
                 cargar_database()
             except Exception as ex:
                 print(f"No se pudo cargar la base de datos: {ex}")
+    puerto = int(os.environ.get("PORT", "5000"))
+    if FROZEN:
         threading.Timer(1.0, lambda: webbrowser.open(f"http://localhost:{puerto}")).start()
     app.run(host="0.0.0.0", port=puerto, debug=not FROZEN and os.environ.get("FLASK_DEBUG") == "1")
