@@ -5,16 +5,18 @@ Kardex inicial: solo APROBADAS/REPROBADAS/POR_CURSAR
 Al inscribir paquete: agrega CURSANDO al kardex + CargaAcademica
 """
 import os
+import threading
+import webbrowser
 from functools import wraps
 
-from dotenv import load_dotenv
 from flask import Flask, redirect, render_template, request, jsonify, session, url_for
 from werkzeug.security import check_password_hash
 
+from config import BUNDLE_DIR, FROZEN, cargar_config
 from database import repositorio as repo
 
-load_dotenv()
-app = Flask(__name__)
+cargar_config()
+app = Flask(__name__, template_folder=str(BUNDLE_DIR / "templates"), static_folder=str(BUNDLE_DIR / "static"))
 app.secret_key = os.environ.get("SECRET_KEY", "ambar-itt-secret-2025")
 
 PERIODO = "2026SEM1"
@@ -208,4 +210,7 @@ def api_estadisticas_bd():
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5000)
+    puerto = int(os.environ.get("PORT", "5000"))
+    if FROZEN:
+        threading.Timer(1.0, lambda: webbrowser.open(f"http://localhost:{puerto}")).start()
+    app.run(host="0.0.0.0", port=puerto, debug=not FROZEN and os.environ.get("FLASK_DEBUG") == "1")

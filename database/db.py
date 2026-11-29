@@ -1,13 +1,13 @@
 import os
 import re
-from pathlib import Path
 
 import pyodbc
-from dotenv import load_dotenv
 
-load_dotenv()
+from config import BUNDLE_DIR, cargar_config
 
-BASE_DIR = Path(__file__).resolve().parent
+cargar_config()
+
+BASE_DIR = BUNDLE_DIR / "database"
 ARCHIVOS = (
     "00_create_database.sql",
     "01_tablas.sql",
