@@ -212,5 +212,12 @@ def api_estadisticas_bd():
 if __name__ == "__main__":
     puerto = int(os.environ.get("PORT", "5000"))
     if FROZEN:
+        instalar = os.environ.get("AMBAR_NO_PROMPT") != "1" and input("¿Cargar la base de datos desde GitHub? [s/N]: ").strip().lower() in ("s", "si", "sí", "y", "yes")
+        if instalar:
+            try:
+                from setup_db import ejecutar as cargar_database
+                cargar_database()
+            except Exception as ex:
+                print(f"No se pudo cargar la base de datos: {ex}")
         threading.Timer(1.0, lambda: webbrowser.open(f"http://localhost:{puerto}")).start()
     app.run(host="0.0.0.0", port=puerto, debug=not FROZEN and os.environ.get("FLASK_DEBUG") == "1")

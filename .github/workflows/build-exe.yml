@@ -32,6 +32,7 @@ jobs:
       - name: Smoke test EXE
         shell: pwsh
         run: |
+          $env:AMBAR_NO_PROMPT = '1'
           $proc = Start-Process -FilePath .\dist\AmbarITT.exe -PassThru
           try {
             $ok = $false

@@ -5,10 +5,9 @@ a = Analysis(
     datas=[
         ('templates', 'templates'),
         ('static', 'static'),
-        ('database/*.sql', 'database'),
         ('.env.example', '.'),
     ],
-    hiddenimports=['pyodbc', 'dotenv', 'flask', 'werkzeug'],
+    hiddenimports=['pyodbc', 'dotenv', 'flask', 'werkzeug', 'setup_db'],
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],

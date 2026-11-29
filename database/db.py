@@ -1,23 +1,14 @@
 import os
 import re
+from pathlib import Path
 
 import pyodbc
 
-from config import BUNDLE_DIR, cargar_config
+from config import BUNDLE_DIR, SCHEMA_FILES, cargar_config
 
 cargar_config()
 
 BASE_DIR = BUNDLE_DIR / "database"
-ARCHIVOS = (
-    "00_create_database.sql",
-    "01_tablas.sql",
-    "02_catalogos.sql",
-    "03_grupos.sql",
-    "04_unidades.sql",
-    "05_kardex.sql",
-    "06_calificaciones_unidad.sql",
-    "07_funciones.sql",
-)
 
 
 def _cadena_conexion(base_datos=None):
@@ -66,19 +57,20 @@ def ejecutar_archivo(ruta, conn=None):
             conn.close()
 
 
-def aplicar_schema():
+def aplicar_schema(directorio=None):
+    base = Path(directorio) if directorio else BASE_DIR
     maestro = get_conn("master", autocommit=True)
     try:
-        ejecutar_archivo(BASE_DIR / ARCHIVOS[0], maestro)
+        ejecutar_archivo(base / SCHEMA_FILES[0], maestro)
     finally:
         maestro.close()
-    for nombre in ARCHIVOS[1:]:
+    for nombre in SCHEMA_FILES[1:]:
         conn = get_conn(autocommit=True)
         try:
-            ejecutar_archivo(BASE_DIR / nombre, conn)
+            ejecutar_archivo(base / nombre, conn)
         finally:
             conn.close()
-    print("Esquema AmbarITT aplicado correctamente")
+    print("Esquema aplicado correctamente")
 
 
 if __name__ == "__main__":
