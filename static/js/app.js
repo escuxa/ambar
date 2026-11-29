@@ -306,7 +306,7 @@ async function inscribirPaquete(id_paquete, clave) {
       loaded['horario'] = false;
       loaded['calificaciones'] = false;
       // Navegar automáticamente al horario después de 1.2s
-      setTimeout(() => navegarA('horario'), 1200);
+      setTimeout(() => { recargarSeccion('horario'); navegarA('horario'); }, 1200);
     } else {
       msgEl.className = 'carga-msg error';
       msgEl.textContent = '✗ ' + (data.error || 'Error al inscribir');
@@ -653,14 +653,13 @@ styleNC.textContent = `
 document.head.appendChild(styleNC);
 
 // ─── Inicializar ──────────────────────────────────────────────
-cargarSeccion('inicio');
 // Detectar seccion inicial del servidor
-const secInicial = document.body.dataset.seccion;
-if (secInicial && secInicial !== 'inicio') {
-  const navItem = document.querySelector(`.nav-item[data-seccion="${secInicial}"]`);
-  if (navItem) {
-    navItem.classList.add('active');
-    document.getElementById(`sec-${secInicial}`)?.classList.add('active');
-    cargarSeccion(secInicial);
-  }
+const secInicial = document.body.dataset.seccion || 'inicio';
+const navInicial = document.querySelector(`.nav-item[data-seccion="${secInicial}"]`);
+if (navInicial) {
+  navItems.forEach(n => n.classList.remove('active'));
+  secciones.forEach(s => s.classList.remove('active'));
+  navInicial.classList.add('active');
+  document.getElementById(`sec-${secInicial}`)?.classList.add('active');
+  cargarSeccion(secInicial);
 }

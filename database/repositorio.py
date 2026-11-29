@@ -103,7 +103,7 @@ def horario(id_estudiante, periodo):
         LEFT JOIN Maestros mae ON g.id_maestro=mae.id_maestro
         LEFT JOIN Paquetes p   ON g.id_paquete=p.id_paquete
         WHERE ca.id_estudiante=? AND ca.periodo=?
-        ORDER BY g.dia_semana, FORMAT(g.hora_inicio,'HH:mm')
+        ORDER BY dia, inicio
     """, (id_estudiante, periodo))
     return [{"materia": fila["materia"], "clave": fila["clave"], "dia": fila["dia"],
              "inicio": fila["inicio"], "fin": fila["fin"], "aula": fila["aula"],
