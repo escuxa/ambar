@@ -1,0 +1,73 @@
+name: Build EXE Windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+          python -m pip install pyinstaller==6.11.1
+
+      - name: Build EXE
+        run: python -m PyInstaller --noconfirm --clean AmbarITT.spec
+
+      - name: Smoke test EXE
+        shell: pwsh
+        run: |
+          $proc = Start-Process -FilePath .\dist\AmbarITT.exe -PassThru
+          try {
+            $ok = $false
+            for ($i = 0; $i -lt 30; $i++) {
+              Start-Sleep -Seconds 1
+              try {
+                $r = Invoke-WebRequest -Uri http://127.0.0.1:5000/login -UseBasicParsing -TimeoutSec 2
+                if ($r.StatusCode -eq 200) { $ok = $true; break }
+              } catch {}
+            }
+            if (-not $ok) { throw "El ejecutable no respondio en /login" }
+          } finally {
+            Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+          }
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path package | Out-Null
+          Copy-Item dist\AmbarITT.exe package\AmbarITT.exe
+          Copy-Item .env.example package\.env.example
+          $archivos = Get-ChildItem -Force -Path package | Select-Object -ExpandProperty FullName
+          Compress-Archive -Path $archivos -DestinationPath AmbarITT-win64.zip -Force
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AmbarITT-win64
+          path: AmbarITT-win64.zip
+          if-no-files-found: error
+
+      - name: Publish latest pre-release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: AmbarITT Windows (latest)
+          prerelease: true
+          overwrite_files: true
+          files: AmbarITT-win64.zip
