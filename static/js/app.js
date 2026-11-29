@@ -16,6 +16,19 @@ function getColor(clave) {
   return COLORES[clave];
 }
 
+function normalizarHora(valor) {
+  const texto = String(valor == null ? '' : valor).trim();
+  const m = texto.match(/^(\d{1,2}):(\d{2})/);
+  return m ? `${m[1].padStart(2, '0')}:${m[2]}` : texto;
+}
+
+function normalizarDia(valor) {
+  const texto = String(valor == null ? '' : valor)
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase();
+  return { lunes: 'Lunes', martes: 'Martes', miercoles: 'Miercoles',
+           jueves: 'Jueves', viernes: 'Viernes' }[texto] || String(valor || '').trim();
+}
+
 // ─── Estado de secciones ─────────────────────────────────────
 // false = nunca cargado o marcado para recargar
 const loaded = {
@@ -139,8 +152,26 @@ async function cargarHorario() {
       return;
     }
 
-    const horasUsadas    = new Set(data.map(d => d.inicio));
-    const horasFiltradas = HORAS.filter(h => horasUsadas.has(h));
+    const filas = data.map(d => ({
+      ...d,
+      dia: normalizarDia(d.dia),
+      inicio: normalizarHora(d.inicio),
+      fin: normalizarHora(d.fin),
+    }));
+    const horasUsadas = new Set(filas.map(d => d.inicio).filter(Boolean));
+    const horasFiltradas = [
+      ...HORAS.filter(h => horasUsadas.has(h)),
+      ...[...horasUsadas].filter(h => !HORAS.includes(h)).sort(),
+    ];
+
+    if (!horasFiltradas.length || !filas.some(d => DIAS.includes(d.dia))) {
+      console.error('Horario sin horas/dias reconocidos:', data);
+      wrap.innerHTML = `<div class="card"><p class="empty-msg">
+        Hay ${data.length} registro(s), pero las horas o dias no se pudieron ubicar.<br>
+        Revisa la consola del navegador.
+      </p></div>`;
+      return;
+    }
 
     let html = '<div style="overflow-x:auto"><table class="horario-table"><thead><tr>';
     html += '<th>Hora</th>';
@@ -150,7 +181,7 @@ async function cargarHorario() {
     horasFiltradas.forEach(hora => {
       html += `<tr><td class="hora-col">${hora}</td>`;
       DIAS.forEach(dia => {
-        const clases = data.filter(d => d.dia === dia && d.inicio === hora);
+        const clases = filas.filter(d => d.dia === dia && d.inicio === hora);
         if (!clases.length) { html += '<td></td>'; return; }
         html += '<td>';
         clases.forEach(c => {

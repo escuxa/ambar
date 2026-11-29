@@ -92,8 +92,8 @@ def horario(id_estudiante, periodo):
     filas = _filas("""
         SELECT DISTINCT m.nombre AS materia, m.clave,
             g.dia_semana AS dia,
-            FORMAT(g.hora_inicio,'HH:mm') AS inicio,
-            FORMAT(g.hora_fin,   'HH:mm') AS fin,
+            CONVERT(VARCHAR(5), g.hora_inicio, 108) AS inicio,
+            CONVERT(VARCHAR(5), g.hora_fin,    108) AS fin,
             g.aula,
             ISNULL(mae.nombre,g.docente) AS docente,
             p.clave_paquete AS paquete
@@ -168,8 +168,8 @@ def paquetes(id_estudiante, periodo):
         SELECT p.id_paquete,p.clave_paquete,p.descripcion,
                m.clave AS m_clave,m.nombre AS m_nombre,m.creditos,
                g.dia_semana,
-               FORMAT(g.hora_inicio,'HH:mm') AS hi,
-               FORMAT(g.hora_fin,   'HH:mm') AS hf,
+                CONVERT(VARCHAR(5), g.hora_inicio, 108) AS hi,
+                CONVERT(VARCHAR(5), g.hora_fin,    108) AS hf,
                g.aula,
                ISNULL(mae.nombre,g.docente) AS docente
         FROM Paquetes p
@@ -255,8 +255,8 @@ def materias_disponibles(id_estudiante, periodo):
     filas = _filas("""
         SELECT m.id_materia,m.clave,m.nombre,m.creditos,
                g.id_grupo,g.dia_semana,
-               FORMAT(g.hora_inicio,'HH:mm') AS hora_inicio,
-               FORMAT(g.hora_fin,   'HH:mm') AS hora_fin,
+                CONVERT(VARCHAR(5), g.hora_inicio, 108) AS hora_inicio,
+                CONVERT(VARCHAR(5), g.hora_fin,    108) AS hora_fin,
                g.aula,ISNULL(mae.nombre,g.docente) AS nombre_maestro,
                mae.email AS email_maestro, mae.departamento
         FROM Materias m
