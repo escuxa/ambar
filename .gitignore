@@ -1,7 +1,26 @@
+# Python
 __pycache__/
+*.py[cod]
+*$py.class
 *.pyc
+
+# Virtual envs / local envs
+.venv/
+.env/
+.odbc/
+venv/
+ENV/
+
+# Secrets / local config
 .env
 .env.*
+!.env.example
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
+
+# DB/local artifacts
 *.sqlite
 *.db
-.DS_Store
