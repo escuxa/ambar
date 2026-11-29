@@ -78,8 +78,12 @@ def ejecutar():
     servidor = input(f"Servidor SQL [{servidor_default}]: ").strip() or servidor_default
     base = input(f"Nombre de la BD [{base_default}]: ").strip() or base_default
     driver = input(f"Driver ODBC [{driver_default}]: ").strip() or driver_default
-    usuario = input(f"Usuario (vacio = Windows Auth) [{usuario_default}]: ").strip() or usuario_default
-    contrasena = getpass.getpass("Contrasena (vacio = Windows Auth): ").strip() or contrasena_default
+    if input("Usar autenticacion de Windows? [s/N]: ").strip().lower() in ("s", "si", "sí", "y", "yes"):
+        usuario = ""
+        contrasena = ""
+    else:
+        usuario = input(f"Usuario SQL [{usuario_default}]: ").strip() or usuario_default
+        contrasena = getpass.getpass("Contrasena SQL (Enter = mantener actual): ").strip() or contrasena_default
 
     print(f"\nADVERTENCIA: se BORRARA la base de datos '{base}' si existe y se creara de nuevo.")
     if input("Continuar? [s/N]: ").strip().lower() not in ("s", "si", "sí", "y", "yes"):

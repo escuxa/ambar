@@ -8,14 +8,130 @@ Sistema web que simula la plataforma AMBAR del Tecnológico Nacional de México 
 
 ---
 
-## Estructura del proyecto
+## Release de Windows (.exe)
+
+El release `latest` publica `AmbarITT-win64.zip`. El ZIP contiene **solo** `AmbarITT.exe` y `.env.example`; los 8 archivos `.sql` **no** van dentro: se descargan desde GitHub únicamente si respondes `s` a la pregunta de carga de la base de datos.
+
+### 1. Usuario de Windows que ejecuta el exe
+
+| Requisito | Detalle |
+|-----------|---------|
+| Permisos de carpeta | El exe crea y actualiza `.env` **en la misma carpeta donde está el exe**. Descomprímelo en un lugar escribible, por ejemplo `C:\AmbarITT\` o `%USERPROFILE%\Documents\AmbarITT\`. Evita `C:\Program Files\` a menos que ejecutes como administrador. |
+| Mismo usuario que en SQL | Si eliges autenticación de Windows, SQL Server ve al usuario de Windows que ejecuta el exe. Da los permisos de SQL a **ese mismo usuario** y no lo ejecutes como otro usuario. |
+| Acceso a internet | Necesario solo si respondes `s`: el exe descarga los `.sql` desde `raw.githubusercontent.com`. |
+| Red y puerto | El puerto `5000` debe estar libre. El exe abre solo `http://localhost:5000` en el navegador. |
+
+> "Ejecutar como administrador" no cambia automáticamente los permisos de SQL: si tu login de SQL es tu usuario normal, ejecuta el exe con ese usuario normal.
+
+### 2. Requisitos previos (los instala el administrador una sola vez)
+
+- **SQL Server** instalado y en ejecución (Express funciona), o un SQL Server remoto accesible.
+- **ODBC Driver 17 for SQL Server** instalado. Si el servidor tiene ODBC Driver 18, responde `{ODBC Driver 18 for SQL Server}` en la pregunta de driver.
+- **Permisos en SQL Server**:
+
+| Lo que haces | Permiso necesario |
+|--------------|-------------------|
+| Responder `s` (crear la BD) | Rol `dbcreator` o `sysadmin` en el servidor. El primer script **borra y vuelve a crear** la base de datos. |
+| Responder `n` con la BD ya cargada | `db_datareader` + `db_datawriter` sobre la base `AmbarITT`. |
+| Autenticación de Windows | La cuenta de Windows del exe debe existir como login de SQL con los roles anteriores. |
+
+`sa` es un **usuario de SQL Server**, no un usuario de Windows. Para usarlo debes responder `n` a "Usar autenticación de Windows" y escribir su contraseña.
+
+### 3. Flujo al ejecutar `AmbarITT.exe`
+
+1. El exe crea `.env` junto a él si no existe (copia de `.env.example`).
+2. Pregunta: `¿Cargar la base de datos desde GitHub? [s/N]:`.
+3. Si respondes `s`, pide servidor, nombre de BD, driver, tipo de autenticación y —si no es Windows Auth— usuario y contraseña; luego pide confirmación porque **borrará la BD existente**.
+4. Descarga los 8 `.sql`, los aplica en orden y crea las contraseñas de los usuarios demo.
+5. Si respondes `n`, solo usa el `.env` existente y arranca el servidor; la BD debe estar cargada de antemano.
+
+### 4. Ejemplos de la respuesta `s`
+
+**Ejemplo A — SQL Server Express local con `sa`:**
+
+```text
+¿Cargar la base de datos desde GitHub? [s/N]: s
+Servidor SQL [localhost\SQLEXPRESS]: .\SQLEXPRESS
+Nombre de la BD [AmbarITT]:
+Driver ODBC [{ODBC Driver 17 for SQL Server}]:
+Usar autenticación de Windows? [s/N]: n
+Usuario SQL [sa]: sa
+Contrasena SQL (Enter = mantener actual): TuPassword123!
+
+ADVERTENCIA: se BORRARA la base de datos 'AmbarITT' si existe y se creara de nuevo.
+Continuar? [s/N]: s
+
+Descargando esquema desde GitHub...
+Descargado 00_create_database.sql
+...
+Aplicando esquema...
+Esquema aplicado correctamente
+Creando usuarios demo...
+Base de datos lista.
+```
+
+Una línea en blanco después de `:` significa **presionar Enter** para aceptar el valor entre corchetes.
+
+**Ejemplo B — Autenticación de Windows (instancia por defecto):**
+
+```text
+¿Cargar la base de datos desde GitHub? [s/N]: s
+Servidor SQL [localhost\SQLEXPRESS]: localhost
+Nombre de la BD [AmbarITT]:
+Driver ODBC [{ODBC Driver 17 for SQL Server}]:
+Usar autenticación de Windows? [s/N]: s
+ADVERTENCIA: ...
+Continuar? [s/N]: s
+```
+
+Aquí el usuario de Windows que ejecuta el exe debe tener `dbcreator` (o `sysadmin`) en SQL Server. No se piden usuario ni contraseña.
+
+**Ejemplo C — SQL Server remoto con usuario propio:**
+
+```text
+Servidor SQL [localhost\SQLEXPRESS]: 192.168.0.10\SQLEXPRESS
+Nombre de la BD [AmbarITT]:
+Usar autenticación de Windows? [s/N]: n
+Usuario SQL [sa]: ambar_app
+Contrasena SQL (Enter = mantener actual): PasswordDelCliente123!
+```
+
+El servidor remoto debe permitir conexiones y tener abierto el puerto correspondiente (1433 para la instancia por defecto).
+
+### 5. Después de cargar la BD
+
+Inicia sesión con número de control `23212051` y contraseña `12345` (también `23212030` y `23212075`).
+
+### 6. Variables opcionales
+
+| Variable | Uso |
+|----------|-----|
+| `AMBAR_NO_PROMPT=1` | Omite la pregunta inicial y arranca directo (útil para servicios o CI). |
+| `AMBAR_REPO` | Repositorio del cual descargar los `.sql` (por defecto `escuxa/ambar`). |
+| `AMBAR_REF` | Rama o tag de ese repositorio (por defecto `main`). |
+
+Se pueden poner en el `.env` junto al exe o como variables de entorno de Windows.
+
+### 7. Problemas comunes
+
+- **`Named Pipes Provider: Could not open a connection ... [53]`**: el servidor o la instancia no son correctos, o SQL Server no está iniciado. Revisa `services.msc` → `SQL Server (SQLEXPRESS)`, prueba `.\SQLEXPRESS`, `localhost\SQLEXPRESS` o solo `localhost` si es instancia por defecto. Si es remoto, habilita TCP/IP en *SQL Server Configuration Manager* y revisa el firewall.
+- **`POST /api/login HTTP/1.1` 500**: la app inició pero no conectó con SQL Server; revisa el `.env` junto al exe y vuelve a responder `s`.
+- **No aparece `.env`**: estás ejecutando el exe desde una carpeta de solo lectura; muévelo a `Documentos\AmbarITT` o ejecútalo como administrador.
+
+---
+
+## Estructura del proyecto (desarrollo)
 
 ```
 ambar_itt/
 ├── app.py                  ← Servidor Flask + todas las rutas API
+├── config.py               ← Rutas del bundle y carga de .env
+├── setup_db.py             ← Asistente del exe: descarga y aplica la BD
 ├── crear_usuario.py        ← Script para generar password hash en BD
+├── AmbarITT.spec           ← Configuración de PyInstaller
 ├── requirements.txt
 ├── .env.example            ← Copia como .env y configura
+├── .github/workflows/build-exe.yml ← CI que compila y publica el ZIP
 ├── database/
 │   ├── 00_create_database.sql
 │   ├── 01_tablas.sql
@@ -37,7 +153,7 @@ ambar_itt/
 
 ---
 
-## Pasos de instalación
+## Instalación desde código fuente
 
 ### 1. Clonar / abrir en VS Code
 Abre la carpeta `ambar_itt` en VS Code.
@@ -98,6 +214,7 @@ Abre el navegador en: **http://localhost:5000**
 ---
 
 ## Credenciales de prueba
+
 | Campo           | Valor      |
 |-----------------|------------|
 | Número Control  | 23212051   |
