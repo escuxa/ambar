@@ -4,20 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Iniciar sesión – AMBAR</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body class="login-body">
 
 <div class="login-page">
   <div class="login-card">
 
-    <div class="login-logo">
-      <!-- Logo TecNM SVG simplificado -->
-      <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="40" cy="40" r="38" fill="#0d2654" stroke="#c8a84b" stroke-width="2"/>
-        <text x="40" y="46" text-anchor="middle" fill="white" font-size="11" font-weight="bold" font-family="Arial">TecNM</text>
-      </svg>
-    </div>
+    <div class="login-logo"><img src="/static/img/Logo_TecNM_Horizontal.svg" alt="Tecnológico Nacional de México"></div>
 
     <p class="login-inst">TECNOLÓGICO NACIONAL DE MÉXICO</p>
     <h1 class="login-title">AMBAR ESTUDIANTES</h1>
@@ -33,7 +27,7 @@
       <label for="password">Contraseña</label>
       <div class="input-wrap">
         <input type="password" id="password" placeholder="Contraseña" autocomplete="current-password">
-        <span class="eye" id="toggle-eye" title="Mostrar contraseña">👁</span>
+        <button class="eye" id="toggle-eye" type="button" title="Mostrar contraseña" aria-label="Mostrar contraseña"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
       </div>
     </div>
 
@@ -52,7 +46,8 @@
   toggleEye.addEventListener('click', () => {
     const isPass = pwdInput.type === 'password';
     pwdInput.type = isPass ? 'text' : 'password';
-    toggleEye.textContent = isPass ? '🙈' : '👁';
+    toggleEye.setAttribute('aria-label', isPass ? 'Ocultar contraseña' : 'Mostrar contraseña');
+    toggleEye.title = isPass ? 'Ocultar contraseña' : 'Mostrar contraseña';
   });
 
   btnLogin.addEventListener('click', async () => {

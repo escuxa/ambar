@@ -305,8 +305,8 @@ async function cargarPaquetes() {
         html += `<div class="pm-item">
           <div class="pm-nombre">${m.nombre}</div>
           <div class="pm-cred">${m.creditos} créditos</div>
-          ${horarioTexto ? `<div class="pm-horario">📅 ${horarioTexto}</div>` : ''}
-          ${m.docente ? `<div class="pm-docente">👤 ${m.docente}</div>` : ''}
+          ${horarioTexto ? `<div class="pm-horario">${horarioTexto}</div>` : ''}
+          ${m.docente ? `<div class="pm-docente">${m.docente}</div>` : ''}
         </div>`;
       });
 
@@ -332,7 +332,7 @@ async function inscribirPaquete(id_paquete, clave) {
     msgEl.style.display = 'block';
     if (res.ok) {
       msgEl.className = 'carga-msg ok';
-      msgEl.textContent = '✓ ' + data.mensaje;
+      msgEl.textContent = ''+ data.mensaje;
       // Resetear cache de horario y calificaciones
       loaded['horario'] = false;
       loaded['calificaciones'] = false;
@@ -340,12 +340,12 @@ async function inscribirPaquete(id_paquete, clave) {
       setTimeout(() => { recargarSeccion('horario'); navegarA('horario'); }, 1200);
     } else {
       msgEl.className = 'carga-msg error';
-      msgEl.textContent = '✗ ' + (data.error || 'Error al inscribir');
+      msgEl.textContent = ''+ (data.error || 'Error al inscribir');
     }
   } catch(e) {
     msgEl.style.display = 'block';
     msgEl.className = 'carga-msg error';
-    msgEl.textContent = '✗ Error de conexion.';
+    msgEl.textContent = 'Error de conexión.';
   }
 }
 
@@ -413,7 +413,7 @@ async function cargarCalificaciones() {
             const cls  = esNC ? 'unidad-nc'
                         : esPend ? 'unidad-pendiente'
                         : aprobada ? 'unidad-aprobada' : 'unidad-reprobada';
-            const icon = esNC ? '📋' : esPend ? '⏳' : aprobada ? '✓' : '✗';
+            const icon = esNC ? 'NC' : esPend ? '…' : aprobada ? 'Aprobada' : 'No aprobada';
             const valorTexto = esNC ? '0 – NC' : esPend ? 'Pendiente' : cal.toFixed(0);
             const barWidth   = esNC ? 0 : esPend ? 0 : cal;
 
@@ -521,11 +521,11 @@ function renderGrupos(mat) {
     <div class="grupo-item${isSelected ? ' grupo-selected' : ''}">
       <div class="grupo-info">
         <div class="grupo-maestro">${g.maestro}</div>
-        <div class="grupo-horario">📅 ${diasStr} · ${g.hora_inicio}–${g.hora_fin} · Aula ${g.aula || '–'}</div>
+        <div class="grupo-horario">${diasStr} · ${g.hora_inicio}–${g.hora_fin} · Aula ${g.aula || '–'}</div>
       </div>
       <button class="btn-grupo${isSelected ? ' btn-grupo-sel' : ''}"
               onclick="seleccionarGrupo(${mat.id_materia}, ${g.id_grupo})">
-        ${isSelected ? '✓ Seleccionado' : 'Seleccionar'}
+        ${isSelected ? 'Seleccionado' : 'Seleccionar'}
       </button>
     </div>`;
   });
@@ -543,7 +543,7 @@ function seleccionarGrupo(id_materia, id_grupo) {
 
   const choque = detectarChoque(id_materia, grupo);
   if (choque) {
-    mostrarMsgManual('error', `✗ Choque de horario con ${choque}`);
+    mostrarMsgManual('error', `Choque de horario con ${choque}`);
     return;
   }
 
@@ -646,7 +646,7 @@ document.getElementById('btn-cargar-materias').addEventListener('click', async (
     });
     const data = await res.json();
     if (res.ok) {
-      mostrarMsgManual('ok', `✓ ${data.mensaje}`);
+      mostrarMsgManual('ok', `${data.mensaje}`);
       materiasDisponibles.forEach(mat => {
         const sel = seleccion[mat.id_materia];
         mat.grupos.forEach(g => { g.inscrito = sel ? g.id_grupo === sel.id_grupo : false; });
@@ -654,13 +654,13 @@ document.getElementById('btn-cargar-materias').addEventListener('click', async (
       recargarSeccion('horario');
       recargarSeccion('calificaciones');
     } else {
-      mostrarMsgManual('error', `✗ ${data.error}`);
+      mostrarMsgManual('error', `${data.error}`);
     }
   } catch(e) {
-    mostrarMsgManual('error', '✗ Error de conexion.');
+    mostrarMsgManual('error', 'Error de conexión.');
   } finally {
     btnCargar.disabled = false;
-    btnCargar.textContent = '📤 Cargar Materias';
+    btnCargar.textContent = 'Cargar materias';
   }
 });
 

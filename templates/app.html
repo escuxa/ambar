@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AMBAR Estudiantes – ITT Tijuana</title>
-<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body data-seccion="{{ seccion|default('inicio') }}">
 
@@ -30,22 +30,22 @@
 <nav class="sidebar" id="sidebar">
   <ul class="nav-list">
     <li class="nav-item active" data-seccion="inicio">
-      <span class="nav-icon">🏠</span><span class="nav-label">Inicio</span>
+      <span class="nav-icon" aria-hidden="true">⌂</span><span class="nav-label">Inicio</span>
     </li>
     <li class="nav-item" data-seccion="horario">
-      <span class="nav-icon">📅</span><span class="nav-label">Horario</span>
+      <span class="nav-icon" aria-hidden="true">▦</span><span class="nav-label">Horario</span>
     </li>
     <li class="nav-item" data-seccion="calificaciones">
-      <span class="nav-icon">📋</span><span class="nav-label">Calificaciones</span>
+      <span class="nav-icon" aria-hidden="true">≡</span><span class="nav-label">Calificaciones</span>
     </li>
     <li class="nav-item" data-seccion="kardex">
-      <span class="nav-icon">🗂️</span><span class="nav-label">Kárdex</span>
+      <span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Kárdex</span>
     </li>
     <li class="nav-item" data-seccion="carga">
-      <span class="nav-icon">📚</span><span class="nav-label">Carga de Materias</span>
+      <span class="nav-icon" aria-hidden="true">▣</span><span class="nav-label">Carga de Materias</span>
     </li>
     <li class="nav-item" id="nav-logout">
-      <span class="nav-icon">🚪</span><span class="nav-label">Cerrar sesión</span>
+      <span class="nav-icon" aria-hidden="true">↪</span><span class="nav-label">Cerrar sesión</span>
     </li>
   </ul>
 </nav>
@@ -129,7 +129,7 @@
     </div>
 
     <div class="calif-periodo">
-      <span class="periodo-badge">📅 Periodo: 2025 SEM 2</span>
+      <span class="periodo-badge">Periodo: 2026 SEM 1</span>
     </div>
 
     <div id="calif-wrap">
@@ -193,7 +193,7 @@
       <!-- BOTÓN FINAL DE CONFIRMACIÓN -->
       <div class="btn-cargar-wrap" id="btn-cargar-wrap">
         <button class="btn-cargar-materias" id="btn-cargar-materias" style="display:none">
-          📤 Cargar Materias
+          Cargar materias
         </button>
         <p class="btn-cargar-hint">Al presionar se guardarán todas tus materias seleccionadas y podrás verlas en tu Horario.</p>
       </div>
@@ -202,6 +202,6 @@
 
 </main>
 
-<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+<script src="/static/js/app.js"></script>
 </body>
 </html>
