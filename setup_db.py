@@ -83,7 +83,13 @@ def ejecutar():
         contrasena = ""
     else:
         usuario = input(f"Usuario SQL [{usuario_default}]: ").strip() or usuario_default
-        contrasena = getpass.getpass("Contrasena SQL (Enter = mantener actual): ").strip() or contrasena_default
+        while True:
+            contrasena = getpass.getpass("Contrasena SQL (Enter = mantener actual): ").strip()
+            if not contrasena:
+                contrasena = contrasena_default
+            if contrasena and contrasena != "TuPassword123!":
+                break
+            print("Escribe la contrasena real; 'TuPassword123!' es solo un ejemplo.")
 
     print(f"\nADVERTENCIA: se BORRARA la base de datos '{base}' si existe y se creara de nuevo.")
     if input("Continuar? [s/N]: ").strip().lower() not in ("s", "si", "sí", "y", "yes"):
@@ -98,12 +104,25 @@ def ejecutar():
         "DB_PASS": contrasena,
     })
 
+    try:
+        prueba = get_conn("master", autocommit=True)
+        prueba.close()
+    except Exception as ex:
+        print(f"\nNo se pudo conectar a SQL Server: {ex}")
+        print("Revisa servidor, usuario/contraseña o elige autenticación de Windows con permisos dbcreator/sysadmin.")
+        return
+
     with tempfile.TemporaryDirectory() as temporal:
         destino = Path(temporal)
         print("\nDescargando esquema desde GitHub...")
         _descargar(destino, base)
         print("\nAplicando esquema...")
-        aplicar_schema(destino)
+        try:
+            aplicar_schema(destino)
+        except Exception as ex:
+            print(f"\nNo se pudo aplicar el esquema: {ex}")
+            print("El usuario necesita rol dbcreator o sysadmin en SQL Server.")
+            return
 
     print("Creando usuarios demo...")
     _crear_usuarios()

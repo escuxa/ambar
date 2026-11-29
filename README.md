@@ -139,6 +139,7 @@ Desinstalacion terminada.
 ### 8. Problemas comunes
 
 - **`Named Pipes Provider: Could not open a connection ... [53]`**: el servidor o la instancia no son correctos, o SQL Server no está iniciado. Revisa `services.msc` → `SQL Server (SQLEXPRESS)`, prueba `.\SQLEXPRESS`, `localhost\SQLEXPRESS` o solo `localhost` si es instancia por defecto. Si es remoto, habilita TCP/IP en *SQL Server Configuration Manager* y revisa el firewall.
+- **`Login failed for user 'sa' (18456)`**: la contraseña es incorrecta. `TuPassword123!` es solo un ejemplo: el asistente no la acepta y debes escribir la contraseña real de `sa`. Para recuperarla, entra a SSMS con autenticación de Windows, abre *Seguridad → Inicios de sesión → sa → Propiedades* y asigna una contraseña; si `sa` está deshabilitado, actívalo en la pestaña *Estado* y cambia *Propiedades del servidor → Seguridad* a **Modo de autenticación de SQL Server y Windows**, reiniciando el servicio. Otra opción es responder `s` a "Usar autenticación de Windows" y dar permisos `dbcreator`/`sysadmin` a tu usuario de Windows.
 - **`POST /api/login HTTP/1.1` 500**: la app inició pero no conectó con SQL Server; revisa el `.env` junto al exe y vuelve a responder `s`.
 - **No aparece `.env`**: estás ejecutando el exe desde una carpeta de solo lectura; muévelo a `Documentos\AmbarITT` o ejecútalo como administrador.
 
